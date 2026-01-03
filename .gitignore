@@ -1,0 +1,10 @@
+# env
+.env
+.env.*
+# runtime data
+data/
+# misc
+*.log
+.DS_Store
+.idea/
+.vscode/
