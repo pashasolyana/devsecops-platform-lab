@@ -35,6 +35,32 @@ services:
     restart: unless-stopped
     command: ["server", "-dev"]
 
+  runner:
+    image: gitlab/gitlab-runner:latest
+    container_name: lab_runner
+    depends_on:
+      - gitlab
+    networks: [lab]
+    restart: unless-stopped
+    volumes:
+      - ../../data/runner/config:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  nexus:
+    image: sonatype/nexus3:3.87.1-alpine
+    container_name: lab_nexus
+    restart: unless-stopped
+    environment:
+      # ограничиваем память, чтобы в WSL не убивало OOM
+      - INSTALL4J_ADD_VM_PARAMS=-Xms512m -Xmx512m -XX:MaxDirectMemorySize=512m
+    ports:
+      - "8081:8081"
+      - "5000:5000"
+    user: "200:200"
+    volumes:
+      - ../../data/nexus:/nexus-data
+    networks: [lab]
+
 networks:
   lab:
     name: lab_net
