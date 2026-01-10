@@ -56,10 +56,30 @@ services:
     ports:
       - "8081:8081"
       - "5000:5000"
+      - "5002:5002"
     user: "200:200"
     volumes:
       - ../../data/nexus:/nexus-data
     networks: [lab]
+
+  demo-app:
+    image: ${NEXUS_DOCKER_REGISTRY}/${DEMO_APP_IMAGE}:${DEMO_APP_TAG}
+    container_name: lab_demo_app
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+    ports:
+      - "${DEMO_APP_PORT}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks: [lab]
+    depends_on:
+      - nexus
+
 
 networks:
   lab:
